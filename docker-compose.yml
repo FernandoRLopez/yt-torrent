@@ -10,9 +10,10 @@ services:
     environment:
       - API_KEY=${API_KEY}
     volumes:
-       - ./downloads/songs:/app/downloads/songs
-       - ./downloads/playlists:/app/downloads/playlists
-       - ./downloads/videos:/app/downloads/videos
+      - ./downloads/songs:/app/downloads/songs
+      - ./downloads/playlists:/app/downloads/playlists
+      - ./downloads/videos:/app/downloads/videos
+      - ./downloads/torrents:/app/downloads/torrents
 
     restart: unless-stopped
 

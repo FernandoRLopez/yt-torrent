@@ -1,7 +1,7 @@
 import os
 from fastapi import FastAPI, HTTPException, Header, Depends
-from app.schemas import AudioRequest, AudioResponse, PlaylistResponse, VideoRequest, VideoResponse
-from app.services import descargar_audio_youtube, descargar_playlist_youtube, descargar_video_youtube
+from app.schemas import AudioRequest, AudioResponse, PlaylistResponse, VideoRequest, VideoResponse, TorrentRequest, TorrentResponse
+from app.services import descargar_audio_youtube, descargar_playlist_youtube, descargar_video_youtube, descargar_torrent_magnet
 from dotenv import load_dotenv
 
 
@@ -104,3 +104,18 @@ def endpoint_download_video(data: VideoRequest, _ = Depends(verificar_api_key)):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/download/torrent", response_model=TorrentResponse)
+async def endpoint_download_torrent(data: TorrentRequest, _ = Depends(verificar_api_key)):
+    """Descarga un torrent desde n8n usando exclusivamente un enlace magnet."""
+    try:
+        resultado = await descargar_torrent_magnet(
+            magnet=data.magnet,
+            subfolder=data.subfolder,
+        )
+        return TorrentResponse(**resultado)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Error al procesar el torrent: {exc}")

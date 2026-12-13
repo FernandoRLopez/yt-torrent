@@ -1,6 +1,7 @@
 import os
 import unicodedata
 from yt_dlp import YoutubeDL
+from torrentp import TorrentDownloader
 
 #############################
 # Global configuration
@@ -12,15 +13,42 @@ BASE_DOWNLOAD_DIR = os.getenv("DOWNLOAD_DIR", "downloads")
 SONGS_DIR = os.path.join(BASE_DOWNLOAD_DIR, "songs")
 PLAYLISTS_DIR = os.path.join(BASE_DOWNLOAD_DIR, "playlists")
 VIDEOS_DIR = os.path.join(BASE_DOWNLOAD_DIR, "videos")
+TORRENTS_DIR = os.path.join(BASE_DOWNLOAD_DIR, "torrents")
 
 # To create the directories if they don't exist, we use os.makedirs with exist_ok=True.
-for directory in [SONGS_DIR, PLAYLISTS_DIR, VIDEOS_DIR]:
+for directory in [SONGS_DIR, PLAYLISTS_DIR, VIDEOS_DIR, TORRENTS_DIR]:
     os.makedirs(directory, exist_ok=True)
 
 
 
 
+###########################
+# Torrent Download Function
+###########################
 
+async def descargar_torrent_magnet(magnet: str, subfolder: str | None = None) -> dict:
+    """Descarga un torrent usando exclusivamente un enlace magnet con torrentp."""
+    clean_magnet = magnet.strip()
+    if not clean_magnet.startswith("magnet:?"):
+        raise ValueError("Solo se admiten enlaces magnet que comiencen por 'magnet:?'")
+
+    destino_dir = TORRENTS_DIR
+    if subfolder and subfolder.strip():
+        safe_subfolder = sanitizar_texto(subfolder.strip())
+        if safe_subfolder:
+            destino_dir = os.path.join(TORRENTS_DIR, safe_subfolder)
+
+    os.makedirs(destino_dir, exist_ok=True)
+
+    downloader = TorrentDownloader(clean_magnet, destino_dir)
+    await downloader.start_download()
+
+    return {
+        "success": True,
+        "message": "Torrent descargado correctamente",
+        "magnet": clean_magnet,
+        "save_path": destino_dir,
+    }
 
 
 

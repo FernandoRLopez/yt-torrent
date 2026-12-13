@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import List, Literal
 
 class AudioRequest(BaseModel):
@@ -113,5 +113,48 @@ class VideoResponse(BaseModel):
                 "quality": "720",
                 "file_name": "Video de Ejemplo.mp4",
                 "file_path": "downloads/Video de Ejemplo.mp4"
+            }
+        }
+
+
+
+class TorrentRequest(BaseModel):
+    """Modelo de entrada para solicitar la descarga de un torrent por enlace magnet."""
+    magnet: str = Field(..., description="Enlace magnet (magnet:?xt=urn:btih:...)")
+    subfolder: Optional[str] = Field(
+        None,
+        description="Subcarpeta opcional dentro de downloads/torrents/"
+    )
+
+    @field_validator("magnet")
+    @classmethod
+    def validate_magnet_link(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned.startswith("magnet:?"):
+            raise ValueError("Solo se admiten enlaces magnet que comiencen por 'magnet:?'")
+        return cleaned
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "magnet": "magnet:?xt=urn:btih:ejemplo",
+                "subfolder": None
+            }
+        }
+
+class TorrentResponse(BaseModel):
+    """Resultado de una descarga por enlace magnet."""
+    success: bool
+    message: str
+    magnet: str
+    save_path: str
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "success": True,
+                "message": "Torrent descargado correctamente",
+                "magnet": "magnet:?xt=urn:btih:ejemplo",
+                "save_path": "downloads/torrents"
             }
         }
