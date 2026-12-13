@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, field_validator
-from typing import List, Literal
+from typing import List, Literal, Optional
 
 class AudioRequest(BaseModel):
     """Modelo de entrada para solicitar la descarga de audio desde YouTube.

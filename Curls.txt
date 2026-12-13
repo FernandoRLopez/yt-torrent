@@ -1,0 +1,7 @@
+curl -X POST "http://localhost:8000/download/torrent" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: TU_API_KEY" \
+  -d '{
+    "magnet": "magnet:?xt=urn:btih:ejemplo_hash_torrent",
+    "subfolder": "mi-carpeta"
+  }'
